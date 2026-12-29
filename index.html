@@ -844,11 +844,12 @@ function saveInv(){local();if(dbMode!=='db'||!canSave)return;status('Speichere �
 function busy(path){const s=saves[path];return s&&(s.busy||s.wait)}
 function status(t){const ok=(t==='Gespeichert'||t==='Bereit')&&dbMode!=='local';$('#status').textContent=ok?'':t+(dbMode==='local'?' (nur auf diesem Gerät)':'');$('#status').title=ok?'Alles gespeichert':''}
 
+function mergeEx(){if(!EX||!EX.cfgs)return;let n=0;Object.entries(EX.cfgs).forEach(([a,c])=>{if(a==='main'||S.cfgs[a])return;S.cfgs[a]=Object.assign(freshCfg(),clone(c));if(EX.apts&&EX.apts[a])S.apts[a]=clone(EX.apts[a]);Object.entries(EX.vars||{}).forEach(([id,v])=>{if((v.apt||'main')===a&&!S.vars[id])S.vars[id]=clone(v)});n++});if(n){try{local()}catch(e){}setTimeout(()=>toast(n===1?'Neue Wohnung aus der Vorlage ergänzt.':n+' neue Wohnungen aus der Vorlage ergänzt.'),1500)}}
 function loadEx(){S.cfgs={main:S.cfgs.main};Object.keys(S.cfgs.main).forEach(k=>delete S.cfgs.main[k]);Object.assign(S.cfgs.main,freshCfg(),clone(EX.cfg));if(EX.cfgs)Object.entries(EX.cfgs).forEach(([a,c])=>{if(a!=='main')S.cfgs[a]=Object.assign(freshCfg(),clone(c))});S.apts=clone(EX.apts||{});S.inv=clone(EX.inv||[]);S.vars=clone(EX.vars||{});S.apt='main';S.cfg=S.cfgs.main;pickCur()}
 async function initData(){
  let loc=null;try{loc=JSON.parse(localStorage.getItem('sm-mp-data')||'null')}catch(e){}
  const curPref=(()=>{try{return localStorage.getItem('sm-mp-cur')}catch(e){return null}})();
- const fromLocal=()=>{if(loc&&loc.vars&&Object.keys(loc.vars).length){Object.assign(S.cfgs.main,loc.cfg);if(loc.cfgs)Object.entries(loc.cfgs).forEach(([a,c])=>{if(a!=='main')S.cfgs[a]=c});if(loc.apts)S.apts=loc.apts;if(loc.inv)S.inv=loc.inv;S.vars=loc.vars;if(!S.cfgs[S.apt])S.apt='main';S.cfg=S.cfgs[S.apt];pickCur()}else if(EX)loadEx();else demoData()};
+ const fromLocal=()=>{if(loc&&loc.vars&&Object.keys(loc.vars).length){Object.assign(S.cfgs.main,loc.cfg);if(loc.cfgs)Object.entries(loc.cfgs).forEach(([a,c])=>{if(a!=='main')S.cfgs[a]=c});if(loc.apts)S.apts=loc.apts;if(loc.inv)S.inv=loc.inv;S.vars=loc.vars;mergeEx();if(!S.cfgs[S.apt])S.apt='main';S.cfg=S.cfgs[S.apt];pickCur()}else if(EX)loadEx();else demoData()};
  try{const r=await fetch('beispiel.json');if(r.ok)EX=await r.json()}catch(e){}
  try{db=window.claude?await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),15000))]):null}catch(e){db=null}
  if(db){try{const u=await claude.use('user'),id=u?await u.id():null;if(!id)throw 0;PXP='data/users/'+id+'/lists/'}catch(e){db=null}}
