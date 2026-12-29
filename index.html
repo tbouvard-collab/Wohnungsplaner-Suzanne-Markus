@@ -844,7 +844,7 @@ function saveInv(){local();if(dbMode!=='db'||!canSave)return;status('Speichere â
 function busy(path){const s=saves[path];return s&&(s.busy||s.wait)}
 function status(t){const ok=(t==='Gespeichert'||t==='Bereit')&&dbMode!=='local';$('#status').textContent=ok?'':t+(dbMode==='local'?' (nur auf diesem GerÃ¤t)':'');$('#status').title=ok?'Alles gespeichert':''}
 
-function loadEx(){S.cfgs={main:S.cfgs.main};Object.keys(S.cfgs.main).forEach(k=>delete S.cfgs.main[k]);Object.assign(S.cfgs.main,freshCfg(),clone(EX.cfg));S.apts=clone(EX.apts||{});S.inv=clone(EX.inv||[]);S.vars=clone(EX.vars||{});S.apt='main';S.cfg=S.cfgs.main;pickCur()}
+function loadEx(){S.cfgs={main:S.cfgs.main};Object.keys(S.cfgs.main).forEach(k=>delete S.cfgs.main[k]);Object.assign(S.cfgs.main,freshCfg(),clone(EX.cfg));if(EX.cfgs)Object.entries(EX.cfgs).forEach(([a,c])=>{if(a!=='main')S.cfgs[a]=Object.assign(freshCfg(),clone(c))});S.apts=clone(EX.apts||{});S.inv=clone(EX.inv||[]);S.vars=clone(EX.vars||{});S.apt='main';S.cfg=S.cfgs.main;pickCur()}
 async function initData(){
  let loc=null;try{loc=JSON.parse(localStorage.getItem('sm-mp-data')||'null')}catch(e){}
  const curPref=(()=>{try{return localStorage.getItem('sm-mp-cur')}catch(e){return null}})();
