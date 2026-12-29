@@ -1,4 +1,4 @@
-# Wohnungsplaner – Erb/Faden
+# Wohnungsplaner – Suzanne/Markus
 
 Eine Web-App, mit der man eine Wohnung plant: Grundriss laden, Massstab setzen, Wände und Räume erfassen und Möbel in echten Massen platzieren. Dazu gibt es eine 3D-Ansicht, einen Rundgang, ein Video, einen PDF-Plan 1:50 und eine Zügelliste.
 
@@ -6,7 +6,7 @@ Die App läuft im Browser auf Windows, Mac, iPhone, iPad und Android. Man brauch
 
 ## Installieren
 
-Öffne die Adresse der App, zum Beispiel `https://<benutzername>.github.io/wohnungsplaner-erb_faden/`.
+Öffne die Adresse der App, zum Beispiel `https://<benutzername>.github.io/<repository>/`.
 
 | Gerät | So geht's |
 |---|---|

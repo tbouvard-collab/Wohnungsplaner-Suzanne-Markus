@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wohnungsplaner – Erb/Faden</title>
+<title>Wohnungsplaner – Suzanne/Markus</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#15181b">
 <link rel="icon" href="icon-192.png">
@@ -398,11 +398,11 @@ const aptOf=v=>(v&&v.apt)||'main';
 const aptVars=()=>Object.entries(S.vars).filter(([id,v])=>aptOf(v)===S.apt).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
 const aptName=a=>(S.apts[a]&&S.apts[a].name)||(a==='main'?'Wohnung 1':'Wohnung');
 const aptList=()=>[...new Set(['main',...Object.keys(S.apts),...Object.keys(S.cfgs)])].sort((a,b)=>((S.apts[a]||{}).order||0)-((S.apts[b]||{}).order||0));
-try{const a=localStorage.getItem('ef-mp-apt');if(a)S.apt=a}catch(e){}
+try{const a=localStorage.getItem('sm-mp-apt');if(a)S.apt=a}catch(e){}
 const view={x:-100,y:-100,s:2};
 let mode='select',sel=null,selWall=null,is3d=false,demo=false;
 let opt={grid:true,snap:true,zones:true};
-try{Object.assign(opt,JSON.parse(localStorage.getItem('ef-mp-opt')||'{}'))}catch(e){}
+try{Object.assign(opt,JSON.parse(localStorage.getItem('sm-mp-opt')||'{}'))}catch(e){}
 const V=()=>S.vars[S.cur];
 const items=()=>V()?V().items:[];
 let db=null,dbMode='loading',canSave=false,dlApi=null,EX=null;let PXP='';const PX=p=>PXP+p;const HASCL=!!window.claude;
@@ -791,14 +791,14 @@ function add(it){
 
 /* ---------- Varianten ---------- */
 function newVar(name,items=[]){const id='v'+Date.now().toString(36);S.vars[id]={name,order:Date.now(),note:'',items,apt:S.apt};S.cur=id;sel=null;saveVar(id);return id}
-function pickCur(){let pref=null;try{pref=localStorage.getItem('ef-mp-cur')}catch(e){}const vs=aptVars();S.cur=(S.vars[pref]&&aptOf(S.vars[pref])===S.apt)?pref:(vs[0]?vs[0][0]:null)}
+function pickCur(){let pref=null;try{pref=localStorage.getItem('sm-mp-cur')}catch(e){}const vs=aptVars();S.cur=(S.vars[pref]&&aptOf(S.vars[pref])===S.apt)?pref:(vs[0]?vs[0][0]:null)}
 function syncCfgInputs(){[['op',S.cfg.op??85],['wallH',S.cfg.wallH],['wallT',S.cfg.wallT],['north',S.cfg.north||0]].forEach(([k,v])=>{const e=$('#'+k);if(e&&document.activeElement!==e)e.value=v});const n=$('#notes');if(n&&document.activeElement!==n)n.value=S.cfg.notes||''}
-function setApt(a){if(!S.cfgs[a])S.cfgs[a]=freshCfg();S.apt=a;S.cfg=S.cfgs[a];try{localStorage.setItem('ef-mp-apt',a)}catch(x){}sel=null;selWall=null;undo=[];redo=[];draft=null;measure=null;cal=null;RECOG=null;pickCur();if(!S.cur)newVar('Variante A');syncCfgInputs();fillRooms();mode='select';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==='select'));
+function setApt(a){if(!S.cfgs[a])S.cfgs[a]=freshCfg();S.apt=a;S.cfg=S.cfgs[a];try{localStorage.setItem('sm-mp-apt',a)}catch(x){}sel=null;selWall=null;undo=[];redo=[];draft=null;measure=null;cal=null;RECOG=null;pickCur();if(!S.cur)newVar('Variante A');syncCfgInputs();fillRooms();mode='select';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==='select'));
  if(is3d&&WK.on)setWalk(false);loadBg().then(()=>{fit();if(is3d){build3d();top3d()}});render()}
 $('#aptsel').onchange=async e=>{const v=e.target.value;if(v==='__new'){e.target.value=S.apt;newApt();return}if(v==='__ren'){e.target.value=S.apt;const r=await ask('Wohnung umbenennen','',[{l:'Name',v:aptName(S.apt)}],'Speichern');if(r&&r[0]){S.apts[S.apt]={...(S.apts[S.apt]||{order:Date.now()}),name:r[0]};saveApt(S.apt);render()}return}
  if(v==='__del'){e.target.value=S.apt;if(S.apt==='main'){toast('Die erste Wohnung kann nicht gelöscht werden.');return}const r=await ask('Wohnung löschen?',`«${aptName(S.apt)}» mit Grundriss und allen Varianten wird endgültig gelöscht. Das Inventar bleibt.`,[],'Löschen');if(!r)return;const a=S.apt;aptVars().forEach(([id])=>{delete S.vars[id];delVar(id)});delete S.cfgs[a];delete S.apts[a];saveApt(a);if(dbMode==='db'&&canSave)queue(cfgPath(a),()=>null);setApt('main');return}
  setApt(v)};
-$('#varsel').onchange=e=>{S.cur=e.target.value;sel=null;undo=[];redo=[];try{localStorage.setItem('ef-mp-cur',S.cur)}catch(x){}render();if(is3d)build3d()};
+$('#varsel').onchange=e=>{S.cur=e.target.value;sel=null;undo=[];redo=[];try{localStorage.setItem('sm-mp-cur',S.cur)}catch(x){}render();if(is3d)build3d()};
 $('#vNew').onclick=async()=>{const r=await ask('Neue Variante','Startet mit einem leeren Plan. Grundriss und Wände bleiben gleich.',[{l:'Name',v:'Variante '+String.fromCharCode(65+aptVars().length)}],'Anlegen');if(r){newVar(r[0]||'Variante');render();if(is3d)build3d()}};
 $('#vDup').onclick=async()=>{if(!V())return;const r=await ask('Variante kopieren','',[{l:'Name der Kopie',v:V().name+' (Kopie)'}],'Kopieren');if(r){newVar(r[0]||'Kopie',clone(items()));render()}};
 $('#vBak').onclick=()=>{if(!V())return;const cur=S.cur,nm=V().name.split(':')[0].trim()+': Sicherung '+dstamp();newVar(nm,clone(items()));S.cur=cur;render();toast('Sicherung angelegt: '+nm)};
@@ -810,7 +810,7 @@ const saves={};
 function commit(){saveVar(S.cur);render();if(is3d)build3d()}
 function commitCfg(){saveCfg();render();if(is3d)build3d()}
 function saveAll(){saveCfg();saveVar(S.cur)}
-function local(){try{localStorage.setItem('ef-mp-data',JSON.stringify({cfg:S.cfgs.main,cfgs:S.cfgs,apts:S.apts,inv:S.inv,vars:S.vars}))}catch(e){}}
+function local(){try{localStorage.setItem('sm-mp-data',JSON.stringify({cfg:S.cfgs.main,cfgs:S.cfgs,apts:S.apts,inv:S.inv,vars:S.vars}))}catch(e){}}
 function becomeReal(){if(demo){demo=false;Object.keys(S.vars).forEach(id=>{if(id==='demo'){const v=S.vars.demo;delete S.vars.demo;const nid='v'+Date.now().toString(36);v.name='Variante A';v.order=Date.now();S.vars[nid]=v;S.cur=nid;saveVar(nid)}});saveCfg()}}
 function queue(path,get){
  const s=saves[path]||(saves[path]={busy:false,again:false,t:0});s.get=get;clearTimeout(s.t);s.t=setTimeout(()=>flush(path),500);s.wait=true;
@@ -839,8 +839,8 @@ function status(t){const ok=(t==='Gespeichert'||t==='Bereit')&&dbMode!=='local';
 
 function loadEx(){S.cfgs={main:S.cfgs.main};Object.keys(S.cfgs.main).forEach(k=>delete S.cfgs.main[k]);Object.assign(S.cfgs.main,freshCfg(),clone(EX.cfg));S.apts=clone(EX.apts||{});S.inv=clone(EX.inv||[]);S.vars=clone(EX.vars||{});S.apt='main';S.cfg=S.cfgs.main;pickCur()}
 async function initData(){
- let loc=null;try{loc=JSON.parse(localStorage.getItem('ef-mp-data')||'null')}catch(e){}
- const curPref=(()=>{try{return localStorage.getItem('ef-mp-cur')}catch(e){return null}})();
+ let loc=null;try{loc=JSON.parse(localStorage.getItem('sm-mp-data')||'null')}catch(e){}
+ const curPref=(()=>{try{return localStorage.getItem('sm-mp-cur')}catch(e){return null}})();
  const fromLocal=()=>{if(loc&&loc.vars&&Object.keys(loc.vars).length){Object.assign(S.cfgs.main,loc.cfg);if(loc.cfgs)Object.entries(loc.cfgs).forEach(([a,c])=>{if(a!=='main')S.cfgs[a]=c});if(loc.apts)S.apts=loc.apts;if(loc.inv)S.inv=loc.inv;S.vars=loc.vars;if(!S.cfgs[S.apt])S.apt='main';S.cfg=S.cfgs[S.apt];pickCur()}else if(EX)loadEx();else demoData()};
  try{const r=await fetch('beispiel.json');if(r.ok)EX=await r.json()}catch(e){}
  try{db=window.claude?await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),15000))]):null}catch(e){db=null}
@@ -874,7 +874,7 @@ async function initData(){
 }
 
 /* ---------- Grundriss laden ---------- */
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('wohnungsplaner-erb-faden',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('wohnungsplaner-suzanne-markus',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbPut(k,v){const d=await idb();return new Promise(r=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=r;t.onerror=r})}
 async function idbGet(k){const d=await idb();return new Promise(r=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}
 async function loadBg(){
@@ -892,7 +892,7 @@ $('#op').oninput=e=>{S.cfg.op=+e.target.value;render()};$('#op').onchange=()=>sa
 $('#wallH').onchange=e=>{S.cfg.wallH=num(e.target.value,250);commitCfg()};
 $('#wallT').onchange=e=>{S.cfg.wallT=num(e.target.value,12);commitCfg()};
 $('#clrWalls').onclick=async()=>{if(!S.cfg.walls.length)return;if(await ask('Alle Wände löschen?','Der Grundriss bleibt, nur die gezeichneten Wände werden entfernt.',[],'Löschen')){pushU();S.cfg.walls=[];commitCfg()}};
-['grid','snap','zones'].forEach(k=>{$('#'+k).checked=opt[k];$('#'+k).onchange=e=>{opt[k]=e.target.checked;try{localStorage.setItem('ef-mp-opt',JSON.stringify(opt))}catch(x){}render()}});
+['grid','snap','zones'].forEach(k=>{$('#'+k).checked=opt[k];$('#'+k).onchange=e=>{opt[k]=e.target.checked;try{localStorage.setItem('sm-mp-opt',JSON.stringify(opt))}catch(x){}render()}});
 let nt;$('#notes').oninput=e=>{S.cfg.notes=e.target.value;clearTimeout(nt);nt=setTimeout(saveCfg,800)};
 
 /* ---------- Werkzeugleiste ---------- */
@@ -1290,8 +1290,8 @@ function fillRooms(){$('#room').innerHTML=curRooms().map((r,i)=>`<option value="
 $('#room').onchange=e=>{goRoom(curRooms()[+e.target.value])};
 function goRoom(r){WK.x=r[1];WK.z=r[2];WK.yaw=r[3];WK.pitch=-.08;WK.y=levelAt(r[1],r[2])+160;$('#three').focus?.()}
 const WALKHINT='Rundgang: Ziehen zum Umschauen · W/S oder ↑/↓ gehen · A/D seitwärts · ←/→ drehen · Mausrad Sichtwinkel · Umschalt schneller · Esc beendet';
-let FOVH=+(localStorage.getItem('ef-mp-fov')||100);const fovV=a=>2*Math.atan(Math.tan(FOVH*Math.PI/360)/a)*180/Math.PI;
-$('#fov').value=FOVH;$('#fovv').textContent=FOVH+'°';function setFov(v){FOVH=Math.max(60,Math.min(130,Math.round(v/5)*5));$('#fov').value=$('#fov2').value=FOVH;$('#fovv').textContent=$('#fovv2').textContent=FOVH+'°';try{localStorage.setItem('ef-mp-fov',FOVH)}catch(x){}if(T&&(WK.on||REC)){T.cam.fov=fovV(T.cam.aspect);T.cam.updateProjectionMatrix()}}
+let FOVH=+(localStorage.getItem('sm-mp-fov')||100);const fovV=a=>2*Math.atan(Math.tan(FOVH*Math.PI/360)/a)*180/Math.PI;
+$('#fov').value=FOVH;$('#fovv').textContent=FOVH+'°';function setFov(v){FOVH=Math.max(60,Math.min(130,Math.round(v/5)*5));$('#fov').value=$('#fov2').value=FOVH;$('#fovv').textContent=$('#fovv2').textContent=FOVH+'°';try{localStorage.setItem('sm-mp-fov',FOVH)}catch(x){}if(T&&(WK.on||REC)){T.cam.fov=fovV(T.cam.aspect);T.cam.updateProjectionMatrix()}}
 $('#fov').oninput=e=>setFov(+e.target.value);$('#fov2').oninput=e=>{setFov(+e.target.value);if(CAP)capFov()};setFov(FOVH);
 $('#three').addEventListener('wheel',e=>{if(!WK.on)return;e.preventDefault();e.stopPropagation();setFov(FOVH+(e.deltaY>0?5:-5))},{passive:false,capture:true});
 function setWalk(on){if(!T)return;WK.on=on;T.ctl.enabled=!on;T.cam.fov=on?fovV(T.cam.aspect):50;T.cam.updateProjectionMatrix();$('#pad').style.display=on?'grid':'none';$('#room').style.display=on?'':'none';$('#walk').classList.toggle('on',on);['#eye','#top'].forEach(q=>$(q).style.display=on?'none':'');$('#cut').parentElement.style.display=on?'none':'';$('#walk').textContent=on?'Rundgang beenden':'Rundgang';if(on){$('#cut').value=100;goRoom(curRooms()[+$('#room').value||0]);T.cam.rotation.order='YXZ'}build3d();if(!on){T.cam.rotation.order='XYZ';top3d()}$('#hint').textContent=on?WALKHINT:'Ziehen dreht · Rechtsklick oder zwei Finger verschieben · Mausrad zoomt';syncV()}
@@ -1686,10 +1686,10 @@ initData();
 <script>(()=>{const q=s=>document.querySelector(s);
 document.querySelectorAll('.hmenu[popover]').forEach(m=>{m.addEventListener('toggle',e=>{if(e.newState!=='open')return;const b=document.querySelector('[popovertarget="'+m.id+'"]').getBoundingClientRect();m.style.top=(b.bottom+6)+'px';m.style.left=Math.max(8,Math.min(b.left,innerWidth-m.offsetWidth-8))+'px'});m.addEventListener('click',e=>{if(e.target.closest('button'))m.hidePopover()})});
 const a=q('aside'),pt=q('#ptitle'),N={moebel:'Möbel',inventar:'Inventar',wohnung:'Wohnung',wuensche:'Wünsche'},tb=()=>document.querySelectorAll('.ptabs button[data-t]');
-window.showTab=(t,o=true)=>{a.dataset.tab=t;a.classList.toggle('open',o);tb().forEach(b=>b.classList.toggle('on',o&&b.dataset.t===t));pt.textContent=N[t]||'';try{localStorage.setItem('ef-wp-tab',t)}catch(e){}};
+window.showTab=(t,o=true)=>{a.dataset.tab=t;a.classList.toggle('open',o);tb().forEach(b=>b.classList.toggle('on',o&&b.dataset.t===t));pt.textContent=N[t]||'';try{localStorage.setItem('sm-wp-tab',t)}catch(e){}};
 tb().forEach(b=>b.onclick=()=>{if(a.classList.contains('open')&&a.dataset.tab===b.dataset.t)showTab(b.dataset.t,false);else{showTab(b.dataset.t);a.scrollTop=0}});q('#pclose').onclick=()=>showTab(a.dataset.tab,false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&a.classList.contains('open')&&!document.querySelector('dialog[open]'))showTab(a.dataset.tab,false)});
-let t0='moebel';try{t0=localStorage.getItem('ef-wp-tab')||t0}catch(e){}showTab(t0,false);
+let t0='moebel';try{t0=localStorage.getItem('sm-wp-tab')||t0}catch(e){}showTab(t0,false);
 const eg=q('#editgrp'),et=q('#editT');const egPos=()=>{const r=et.getBoundingClientRect();eg.style.top=(r.bottom+6)+'px';eg.style.left=r.left+'px'};
 et.onclick=()=>{const o=!eg.classList.contains('open');if(o)egPos();eg.classList.toggle('open',o)};
 eg.addEventListener('click',e=>{if(e.target.closest('button'))eg.classList.remove('open')});
