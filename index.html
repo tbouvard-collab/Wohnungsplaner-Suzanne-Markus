@@ -1115,7 +1115,7 @@ function furn(it){if(it.model&&window.THREE&&THREE.GLTFLoader){const o=new THREE
   const mk=(dep,y0)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:false,curveSegments:24});g.rotateX(-Math.PI/2);g.translate(0,y0,d/2);const m=new THREE.Mesh(g,gm);m.castShadow=true;m.receiveShadow=true;o.add(m);return m};
   mk(cs,yt-cs);mk(1.5,yt);B(w,10,kb,'#3b1c12',0,yt-cs+3,d/2-kb/2);B(w-10,2.5,kb-3,'#f4f2ec',0,yt-cs+9.2,d/2-kb/2+1);B(w-10,1.2,6,'#141414',0,yt-cs+10.6,d/2-kb+4);
   [[-w/2+10,d/2-kb-8],[w/2-10,d/2-kb-8],[-w/2+18,-d/2+20]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(3.2,4.2,yt-cs,12),gm);l.position.set(x,(yt-cs)/2,z);l.castShadow=true;o.add(l)});return o}
- if(n.includes('esstisch')){const tp='#5a3a24',tt=4;B(w,tt,d,tp,0,h-tt/2,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const lg=B(5,h-tt+2,5,tp,a*(w/2-22),(h-tt)/2,b*(d/2-14));lg.rotation.z=a*.12;lg.rotation.x=-b*.08});return o}
+ if(n.includes('esstisch')||n.includes('schreibtisch')){const tp=it.c||'#5a3a24',tt=4;B(w,tt,d,tp,0,h-tt/2,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const lg=B(5,h-tt+2,5,tp,a*(w/2-22),(h-tt)/2,b*(d/2-14));lg.rotation.z=a*.12;lg.rotation.x=-b*.08});return o}
  if(/kd-\d+a1/.test(n)){const tl=6*Math.PI/180,zf=d/2-5,g=new THREE.Group();g.position.set(0,0,zf);g.rotation.x=-tl;o.add(g);
   g.add(box(w,h,.6,'#0b0c0e',0,h/2,0));g.add(box(w*.7,3.5,1.2,'#2a2b2d',0,h*.55,-1));
   const yt=h*.85,zt=zf-yt*Math.tan(tl)-2.5,zb=-d/2+2,L=Math.hypot(yt,zt-zb),a=Math.atan2(zt-zb,yt),sg=new THREE.Group();sg.position.set(0,0,zb);sg.rotation.x=a;o.add(sg);
