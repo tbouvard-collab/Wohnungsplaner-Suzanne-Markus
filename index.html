@@ -305,6 +305,9 @@ aside:not(.open):has(#selbox:empty){display:none}
       <label>Form <select id="cK"></select></label>
       <label>Freiraum vorne cm <input id="cF" type="number" min="0" value="0" inputmode="decimal"></label>
      </div>
+     <label>Foto (optional) <input id="cP" type="file" accept="image/*"></label>
+     <img id="cPv" alt="Vorschau" hidden style="max-width:160px;max-height:120px;border-radius:8px;object-fit:cover">
+     <label class="chk"><input type="checkbox" id="cInv" checked> Auch ins Inventar aufnehmen</label>
      <button class="pri">Hinzufügen</button>
     </form>
    </details>
@@ -771,7 +774,7 @@ function renderSide(){
  const n=lastCf.bad.size+lastCf.zone.size;
  $('#cnt').textContent=items().length+' Stück'+(n?` · ${lastCf.bad.size} Konflikte, ${lastCf.zone.size} eng`:'');
  $('#cnt').className='count'+(n?' bad':'');
- $('#list').innerHTML=items().map(i=>`<li><button data-li="${esc(i.id)}" class="${i.id===sel?'cur ':''}${lastCf.bad.has(i.id)||lastCf.zone.has(i.id)?'bad':''}"><span><span class="dot" style="background:${esc(i.c)}"></span>${esc(i.n)}</span><span class="muted">${Math.round(i.w)}×${Math.round(i.d)}</span></button></li>`).join('')||'<li class="muted">Noch keine Möbel.</li>';
+ $('#list').innerHTML=items().map(i=>`<li><button data-li="${esc(i.id)}" class="${i.id===sel?'cur ':''}${lastCf.bad.has(i.id)||lastCf.zone.has(i.id)?'bad':''}"><span>${(()=>{const p=i.photo||(S.inv.find(q=>q.id===i.id)||{}).photo;return p?`<img src="${blobURL(esc(p))}" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:6px">`:`<span class="dot" style="background:${esc(i.c)}"></span>`})()}${esc(i.n)}</span><span class="muted">${Math.round(i.w)}×${Math.round(i.d)}</span></button></li>`).join('')||'<li class="muted">Noch keine Möbel.</li>';
  // Varianten
  const vs=aptVars();
  $('#aptsel').innerHTML=aptList().map(a=>`<option value="${esc(a)}" ${a===S.apt?'selected':''}>${esc(aptName(a))}</option>`).join('')+'<option disabled>──────</option><option value="__new">＋ Neue Wohnung …</option><option value="__ren">Wohnung umbenennen …</option>'+(S.apt!=='main'?'<option value="__del">Wohnung löschen …</option>':'');
@@ -791,7 +794,11 @@ function renderLib(){
 $('#cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderLib()}};
 $('#lib').onclick=e=>{const b=e.target.closest('[data-lib]');if(!b)return;const x=LIB[cat][+b.dataset.lib];add(mk(...x))};
 $('#cK').innerHTML=Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('#custom').onsubmit=e=>{e.preventDefault();add(mk($('#cN').value||'Möbel',num($('#cW').value,100),num($('#cD').value,50),num($('#cH').value,75),$('#cK').value,num($('#cF').value,0),C.wood))};
+async function photoStore(f){if(AS){const r=await AS.upload(f);return r.id}return await new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>rej(new Error('Bild nicht lesbar.'));im.src=u})}
+$('#cP').onchange=e=>{const f=e.target.files[0],v=$('#cPv');if(!f){v.hidden=true;return}v.src=URL.createObjectURL(f);v.hidden=false;const nm=$('#cN');if(!nm.value||nm.value==='Mein Möbel')nm.value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,40)};
+$('#custom').onsubmit=async e=>{e.preventDefault();const it=mk($('#cN').value||'Möbel',num($('#cW').value,100),num($('#cD').value,50),num($('#cH').value,75),$('#cK').value,num($('#cF').value,0),C.wood),f=$('#cP').files[0];let ph=null;if(f){toast('Foto wird gespeichert …');try{ph=await photoStore(f)}catch(err){toast(err&&err.message?err.message:'Foto konnte nicht gespeichert werden.')}}
+ if($('#cInv').checked){S.inv.push({id:it.id,n:it.n,w:it.w,d:it.d,h:it.h,k:it.k,f:it.f,c:it.c,status:'mit',...(ph?{photo:ph}:{})});saveInv()}else if(ph)it.photo=ph;
+ add(it);$('#cP').value='';$('#cPv').hidden=true;if(ph)toast('Möbel mit Foto hinzugefügt.')};
 function add(it){
  if(!V())newVar('Variante A');
  const{W,H}=size();it.x=Math.round(view.x+W*view.s/2);it.y=Math.round(view.y+H*view.s/2);
@@ -1430,11 +1437,11 @@ $('#xImp').onclick=async()=>{
 /* ---------- Inventar ---------- */
 const STAT={mit:'Mitnehmen',verkauf:'Verkaufen',weg:'Entsorgen',kauf:'Neu kaufen'};
 let AS=null;(async()=>{try{AS=window.claude?await claude.use('assets'):null}catch(e){AS=null}render()})();
-const blobURL=id=>'/_blob/'+id;
+const blobURL=id=>/^data:/.test(id)?id:'/_blob/'+id;
 function renderInv(){const f=$('#ifilt').value,inV=new Set(items().map(i=>i.id));
  const L=S.inv.filter(q=>!f||(f==='open'?!inV.has(q.id)&&(q.status||'mit')==='mit':(q.status||'mit')===f));
  const h=L.map(q=>{const placed=inV.has(q.id),it=placed?items().find(i=>i.id===q.id):null,rm=it?roomOf(it.x,it.y):'';
-  return `<li>${q.photo?`<img src="${blobURL(esc(q.photo))}" alt="">`:''}<span class="dot" style="background:${esc(q.c||C.wood)}"></span><span class="nm">${esc(q.n)} <span class="muted">${Math.round(q.w)}×${Math.round(q.d)}×${Math.round(q.h)}</span></span><select data-ist="${esc(q.id)}" aria-label="Status">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${k===(q.status||'mit')?'selected':''}>${v}</option>`).join('')}</select>${placed?`<button class="sm" data-ishow="${esc(q.id)}">${esc(rm||'Zeigen')}</button>`:`<button class="sm" data-iplace="${esc(q.id)}">Platzieren</button>`}${AS?`<button class="sm ic" data-iph="${esc(q.id)}" title="Foto" aria-label="Foto hochladen">📷</button>`:''}</li>`}).join('')||'<li class="muted">Keine Einträge.</li>';
+  return `<li>${q.photo?`<img src="${blobURL(esc(q.photo))}" alt="">`:''}<span class="dot" style="background:${esc(q.c||C.wood)}"></span><span class="nm">${esc(q.n)} <span class="muted">${Math.round(q.w)}×${Math.round(q.d)}×${Math.round(q.h)}</span></span><select data-ist="${esc(q.id)}" aria-label="Status">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${k===(q.status||'mit')?'selected':''}>${v}</option>`).join('')}</select>${placed?`<button class="sm" data-ishow="${esc(q.id)}">${esc(rm||'Zeigen')}</button>`:`<button class="sm" data-iplace="${esc(q.id)}">Platzieren</button>`}${true?`<button class="sm ic" data-iph="${esc(q.id)}" title="Foto" aria-label="Foto hochladen">📷</button>`:''}</li>`}).join('')||'<li class="muted">Keine Einträge.</li>';
  if($('#inv').dataset.h!==h){$('#inv').dataset.h=h;$('#inv').innerHTML=h}
  $('#icnt').textContent=S.inv.length?`${S.inv.length} Stück · ${S.inv.filter(q=>inV.has(q.id)).length} platziert`:''}
 $('#ifilt').onchange=()=>renderInv();
@@ -1443,7 +1450,7 @@ $('#inv').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b.dataset.iplace){const q=S.inv.find(x=>x.id===b.dataset.iplace);if(!q||items().some(i=>i.id===q.id))return;add({id:q.id,n:q.n,w:q.w,d:q.d,h:q.h,k:q.k||'rect',f:q.f||0,c:q.c||C.wood,z0:q.z0||0,r:0,x:0,y:0,...(q.model?{model:q.model}:{})});setupDone('inv')}
  if(b.dataset.ishow){sel=b.dataset.ishow;selWall=null;if(is3d)set3d(false);const it=items().find(i=>i.id===sel);if(it){const{W,H}=size();view.x=it.x-W*view.s/2;view.y=it.y-H*view.s/2}render()}
  if(b.dataset.iph){$('#iphfile').dataset.t=b.dataset.iph;$('#iphfile').click()}});
-$('#iphfile').onchange=async e=>{const f=e.target.files[0],id=e.target.dataset.t;e.target.value='';if(!f||!AS)return;toast('Foto wird hochgeladen …');try{const r=await AS.upload(f);const q=S.inv.find(x=>x.id===id);if(q){q.photo=r.id;saveInv();render();toast('Foto gespeichert.')}}catch(err){toast(err&&err.message?err.message:'Hochladen nicht möglich.')}};
+$('#iphfile').onchange=async e=>{const f=e.target.files[0],id=e.target.dataset.t;e.target.value='';if(!f)return;toast('Foto wird gespeichert …');try{const pid=await photoStore(f);const q=S.inv.find(x=>x.id===id);if(q){q.photo=pid;saveInv();render();toast('Foto gespeichert.')}}catch(err){toast(err&&err.message?err.message:'Hochladen nicht möglich.')}};
 
 /* ---------- Einbauten ---------- */
 const FIXT=[['Küchenzeile',{n:'Küche',w:240,d:60,h:90,c:'#e9e6e0'}],['Oberschränke',{n:'Oberschränke',w:240,d:35,h:220,z0:145,c:'#e9e6e0'}],['Hochschrank',{n:'Einbauschränke',w:120,d:60}],['Kühlschrank (Hochschrank)',{n:'Einbauschränke',w:60,d:60,parts:[{a:0,b:60,t:'kuehl',n:'Kühlschrank'}]}],
