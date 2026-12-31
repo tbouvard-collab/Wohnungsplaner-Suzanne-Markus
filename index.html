@@ -1006,7 +1006,7 @@ function build3d(){
   const fm=new THREE.MeshStandardMaterial({map:T.tex,roughness:1}),bh=b.w*b.ar,wet=S.cfg.wet||[],FM=S.cfg.floorMat||{src:'parkett.jpg',w:14.5,h:25.8},inW=(x,y)=>wet.some(r=>x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3]);
   const xs=new Set([b.x,b.x+b.w]),ys=new Set([b.y,b.y+bh]);
   (S.cfg.levels||[]).concat((S.cfg.wet||[]).map(r=>({r})),(S.cfg.floor||[]).map(r=>({r})),(S.cfg.floorZones||[]).map(z=>({r:z.r})),(S.cfg.openings||[]).filter(o=>o.glass).map(o=>({r:o.r}))).forEach(l=>{xs.add(l.r[0]);xs.add(l.r[0]+l.r[2]);ys.add(l.r[1]);ys.add(l.r[1]+l.r[3])});
-  const inR=(r,x,y)=>x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3];const inFloor=(x,y)=>((!(S.cfg.floor&&S.cfg.floor.length))||S.cfg.floor.some(r=>inR(r,x,y)))&&!(S.cfg.openings||[]).some(o=>o.glass&&inR(o.r,x,y));
+  const inR=(r,x,y)=>x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3];const inFloor=(x,y)=>((!(S.cfg.floor&&S.cfg.floor.length))||S.cfg.floor.some(r=>inR(r,x,y)))&&!(S.cfg.openings||[]).some(o=>o.glass&&inR(o.r,x,y)&&!(S.cfg.floorZones||[]).some(z=>z.edge&&inR(z.r,x,y)));
   const X=[...xs].filter(v=>v>=b.x&&v<=b.x+b.w).sort((a,c)=>a-c),Y=[...ys].filter(v=>v>=b.y&&v<=b.y+bh).sort((a,c)=>a-c);
   for(let i=0;i<X.length-1;i++)for(let j=0;j<Y.length-1;j++){
    const cw=X[i+1]-X[i],chh=Y[j+1]-Y[j];if(cw<.5||chh<.5)continue;
