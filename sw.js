@@ -1,5 +1,5 @@
 // Offline-Speicher: Dateien der App und die verwendeten Bibliotheken werden nach dem ersten Laden zwischengespeichert.
-const C='wohnungsplaner-suzanne-markus-v77';
+const C='wohnungsplaner-suzanne-markus-v78';
 const CORE=['./','index.html','beispiel.json','manifest.webmanifest','icon-192.png','icon-512.png','plan.png','balkon.jpg','fliesen.jpg','nussbaum.jpg','parkett.jpg','parkett2.jpg','raufaser.jpg','verzinkt.jpg','wandplatten.jpg','schiefer.jpg','kirschbaum.jpg','holzrost.jpg','wohnung2_eg.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('wohnungsplaner-suzanne-markus-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
